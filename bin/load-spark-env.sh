@@ -21,12 +21,14 @@
 # spark-env.sh is loaded from SPARK_CONF_DIR if set, or within the current directory's
 # conf/ subdirectory.
 
-# Figure out where Spark is installed
+# Figure out where Spark is installedSPARK_ENV_SH
+
 if [ -z "${SPARK_HOME}" ]; then
   source "$(dirname "$0")"/find-spark-home
 fi
 
-SPARK_ENV_SH="spark-env.sh"
+SPARK_ENV_SH
+="spark-env.sh"
 if [ -z "$SPARK_ENV_LOADED" ]; then
   export SPARK_ENV_LOADED=1
 

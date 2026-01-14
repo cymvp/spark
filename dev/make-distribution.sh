@@ -41,6 +41,7 @@ MVN="$SPARK_HOME/build/mvn"
 SBT_ENABLED=false
 SBT="$SPARK_HOME/build/sbt"
 
+
 function exit_with_usage {
   set +x
   echo "make-distribution.sh - tool for making binary distributions of Spark"
@@ -143,6 +144,8 @@ elif [ ! "$(command -v "$MVN")" ]; then
   exit -1;
 fi
 
+
+
 if [ "$SBT_ENABLED" == "true" ]; then
   VERSION=$("$SBT" -no-colors "show version" | awk '/\[info\]/{ver=$2} END{print ver}')
   SCALA_VERSION=$("$SBT" -no-colors "show scalaBinaryVersion" | awk '/\[info\]/{ver=$2} END{print ver}')
@@ -152,6 +155,7 @@ else
   SCALA_VERSION=$("$MVN" help:evaluate -Dexpression=scala.binary.version "$@" -q -DforceStdout)
   SPARK_HADOOP_VERSION=$("$MVN" help:evaluate -Dexpression=hadoop.version "$@" -q -DforceStdout)
 fi
+
 
 if [ "$NAME" == "none" ]; then
   NAME=$SPARK_HADOOP_VERSION
@@ -167,6 +171,7 @@ fi
 
 # Build uber fat JAR
 cd "$SPARK_HOME"
+
 
 if [ "$SBT_ENABLED" == "true" ] ; then
   export NOLINT_ON_COMPILE=1
@@ -193,7 +198,8 @@ fi
 echo -e "\nBuilding with..."
 echo -e "\$ ${BUILD_COMMAND[@]}\n"
 
-"${BUILD_COMMAND[@]}"
+#"${BUILD_COMMAND[@]}"
+exit 1
 
 # Make directories
 rm -rf "$DISTDIR"

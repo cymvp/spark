@@ -17,6 +17,8 @@
 # limitations under the License.
 #
 
+set -x
+
 if [ -z "${SPARK_HOME}" ]; then
   source "$(dirname "$0")"/find-spark-home
 fi
@@ -67,6 +69,8 @@ fi
 #
 # The exit code of the launcher is appended to the output, so the parent shell removes it from the
 # command array and checks the value to see if the launcher succeeded.
+
+DEBUG="-Xdebug -Xrunjdwp:transport=dt_socket,suspend=y,server=y,address=8888"
 build_command() {
   "$RUNNER" -Xmx128m $SPARK_LAUNCHER_OPTS -cp "$LAUNCH_CLASSPATH" org.apache.spark.launcher.Main "$@"
   printf "%d\0" $?
@@ -81,6 +85,14 @@ while IFS= read -d "$DELIM" -r _ARG; do
   ARG=${_ARG//$'\r'}
   if [ "$CMD_START_FLAG" == "true" ]; then
     CMD+=("$ARG")
+    
+    result=$(echo $ARG | grep "jdk/Contents/Home/bin/java")
+  
+    if [[ "$result" != "" ]]
+    then
+      CMD+=($DEBUG)
+    fi
+    
   else
     if [ "$ARG" == $'\0' ]; then
       # After NULL character is consumed, change the delimiter and consume command string.
@@ -109,4 +121,6 @@ if [ $LAUNCHER_EXIT_CODE != 0 ]; then
 fi
 
 CMD=("${CMD[@]:0:$LAST}")
+
+
 exec "${CMD[@]}"
